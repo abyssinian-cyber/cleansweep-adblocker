@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanSweep — Privacy Policy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f9f9f9;
+    color: #1a1a1a;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  header {
+    background: #0e0f11;
+    color: #fff;
+    padding: 2rem 0;
+    text-align: center;
+  }
+  header h1 { font-size: 1.8rem; font-weight: 600; letter-spacing: -0.5px; }
+  header h1 span { color: #22d3a5; }
+  header p { color: #9ca3af; font-size: 0.95rem; margin-top: 4px; }
+  main {
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 0 1.5rem 4rem;
+  }
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111;
+    margin: 2rem 0 0.5rem;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #22d3a5;
+    display: inline-block;
+  }
+  p { margin: 0.75rem 0; color: #333; }
+  ul { margin: 0.5rem 0 0.75rem 1.5rem; color: #333; }
+  ul li { margin-bottom: 4px; }
+  .updated {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 2rem;
+    padding: 10px 14px;
+    background: #f0fdf9;
+    border-left: 3px solid #22d3a5;
+    border-radius: 0 6px 6px 0;
+  }
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.85rem;
+    color: #aaa;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Clean<span>Sweep</span></h1>
+  <p>Ad Blocker — Privacy Policy</p>
+</header>
+
+<main>
+  <p class="updated">Last updated: March 2026</p>
+
+  <p>CleanSweep ("the Extension") is a free, open-source browser extension that blocks advertisements and trackers. This privacy policy explains what data the Extension accesses and how it is handled.</p>
+
+  <h2>Data we collect</h2>
+  <p><strong>CleanSweep does not collect, store, transmit, or share any personal data.</strong> The Extension operates entirely on your device.</p>
+
+  <h2>What the Extension accesses</h2>
+  <p>To function, the Extension requires access to the following — all of which stays on your device only:</p>
+  <ul>
+    <li><strong>URLs of pages you visit</strong> — used to apply the correct blocking rules and check your whitelist. Never sent anywhere.</li>
+    <li><strong>Page content</strong> — the content script reads the page DOM to hide ad elements. Nothing is recorded or transmitted.</li>
+    <li><strong>Your settings</strong> — on/off state, whitelist, and block counts are stored locally in Chrome's storage on your device only.</li>
+  </ul>
+
+  <h2>Data we do NOT collect</h2>
+  <ul>
+    <li>No browsing history</li>
+    <li>No personal information</li>
+    <li>No analytics or usage data</li>
+    <li>No crash reports</li>
+    <li>Nothing is ever sent to any server</li>
+  </ul>
+
+  <h2>Third-party services</h2>
+  <p>CleanSweep does not use any third-party analytics, advertising, or data collection services. The Extension has no backend server.</p>
+
+  <h2>Permissions explained</h2>
+  <ul>
+    <li><strong>declarativeNetRequest</strong> — blocks ad and tracker network requests using built-in browser rules.</li>
+    <li><strong>storage</strong> — saves your settings (on/off, whitelist) locally on your device.</li>
+    <li><strong>tabs / activeTab</strong> — reads the current tab's URL to apply site-specific rules and check the whitelist.</li>
+    <li><strong>scripting</strong> — injects the content script that hides ad elements on pages.</li>
+    <li><strong>host_permissions (&lt;all_urls&gt;)</strong> — required to apply blocking rules and hide ads on any website you visit.</li>
+  </ul>
+
+  <h2>Open source</h2>
+  <p>CleanSweep is open source. You can inspect every line of code to verify these claims.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If this policy changes, the updated version will be posted here with a new "last updated" date.</p>
+
+  <h2>Contact</h2>
+  <p>If you have questions about this privacy policy, please open an issue on the GitHub repository.</p>
+</main>
+
+<footer>
+  CleanSweep Ad Blocker &mdash; No data collected, ever.
+</footer>
+
+</body>
+</html>
