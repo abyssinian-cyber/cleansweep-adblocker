@@ -172,3 +172,98 @@ async function init() {
 }
 
 init();
+
+// ── Element Picker ────────────────────────────────────────────────────────────
+let pickerActive = false;
+
+async function injectPicker(tabId) {
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    files:  ['picker.js']
+  });
+}
+
+document.getElementById('pickerBtn').addEventListener('click', async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) return;
+
+  if (!pickerActive) {
+    pickerActive = true;
+    document.getElementById('pickerBtn').classList.add('active');
+    document.getElementById('pickerBtn').textContent = '✕  Cancel picker (Esc)';
+    await injectPicker(tab.id);
+    window.close(); // close popup so user can click the page
+  } else {
+    pickerActive = false;
+    document.getElementById('pickerBtn').classList.remove('active');
+    document.getElementById('pickerBtn').innerHTML = `
+      <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <circle cx="6.5" cy="6.5" r="2"/>
+        <line x1="6.5" y1="1" x2="6.5" y2="3.5"/>
+        <line x1="6.5" y1="9.5" x2="6.5" y2="12"/>
+        <line x1="1" y1="6.5" x2="3.5" y2="6.5"/>
+        <line x1="9.5" y1="6.5" x2="12" y2="6.5"/>
+      </svg>
+      Pick element to block`;
+    chrome.tabs.sendMessage(tab.id, { type: 'STOP_PICKER' }).catch(() => {});
+  }
+});
+
+// Listen for picker stopped (Esc key or after pick)
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type === 'PICKER_STOPPED') {
+    pickerActive = false;
+  }
+});
+
+// ── Custom rules panel ────────────────────────────────────────────────────────
+async function renderRules() {
+  const data = await chrome.storage.local.get(['customRules']);
+  const rules = data.customRules || {};
+  const list = document.getElementById('rulesList');
+
+  const entries = Object.entries(rules).flatMap(([domain, selectors]) =>
+    selectors.map(sel => ({ domain, sel }))
+  );
+
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="wl-empty">No custom rules yet — use the picker</div>';
+    return;
+  }
+
+  list.innerHTML = entries.map(({ domain, sel }, i) => `
+    <div class="rule-item">
+      <div class="rule-meta">
+        <span class="rule-domain">${domain}</span>
+        <span class="rule-sel" title="${sel}">${sel}</span>
+      </div>
+      <button class="rule-del" data-domain="${domain}" data-sel="${encodeURIComponent(sel)}" title="Delete rule">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/>
+        </svg>
+      </button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.rule-del').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const domain = btn.dataset.domain;
+      const sel    = decodeURIComponent(btn.dataset.sel);
+      const data   = await chrome.storage.local.get(['customRules']);
+      const rules  = data.customRules || {};
+      if (rules[domain]) {
+        rules[domain] = rules[domain].filter(s => s !== sel);
+        if (rules[domain].length === 0) delete rules[domain];
+      }
+      await chrome.storage.local.set({ customRules: rules });
+      renderRules();
+    });
+  });
+}
+
+// Render rules when My Rules tab is clicked
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    if (tab.dataset.panel === 'rules') renderRules();
+  });
+});

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CleanSweep \u2014 Ad Blocker",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Block ads, trackers, and junk. Clean browsing, your way.",
   "permissions": [
     "declarativeNetRequest",

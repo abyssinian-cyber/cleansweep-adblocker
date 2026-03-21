@@ -229,3 +229,31 @@ chrome.runtime.onMessage.addListener((msg) => {
 });
 
 init();
+
+// ─── Load and apply custom user-picked rules ──────────────────────────────────
+async function applyCustomRules() {
+  try {
+    const data = await chrome.storage.local.get(['customRules']);
+    const rules = data.customRules || {};
+    const hostname = location.hostname.replace(/^www\./, '');
+    // Apply rules for this exact domain and parent domains
+    for (const [domain, selectors] of Object.entries(rules)) {
+      if (hostname === domain || hostname.endsWith('.' + domain)) {
+        selectors.forEach(sel => {
+          try {
+            document.querySelectorAll(sel).forEach(el => {
+              el.style.setProperty('display', 'none', 'important');
+              el.dataset.csHidden = '1';
+            });
+          } catch (_) {}
+        });
+      }
+    }
+  } catch (_) {}
+}
+
+// Run custom rules on load and after DOM mutations
+applyCustomRules();
+window.addEventListener('load', applyCustomRules);
+// Also re-apply after navigation on SPAs
+document.addEventListener('yt-navigate-finish', applyCustomRules);

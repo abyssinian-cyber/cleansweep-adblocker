@@ -351,6 +351,26 @@
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .picker-btn {
+    width: 100%; margin-top: 10px; padding: 9px;
+    background: var(--accent-dim); border: 1px solid var(--accent);
+    border-radius: 8px; color: var(--accent); font-size: 12px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 6px; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .picker-btn:hover { background: rgba(34,211,165,0.2); }
+  .picker-btn.active { background: #22d3a5; color: #0e0f11; }
+  .picker-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; }
+  .rules-list { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto; }
+  .rule-item { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+  .rule-meta { display: flex; flex-direction: column; gap: 1px; flex: 1; overflow: hidden; }
+  .rule-sel { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rule-domain { font-size: 10px; color: var(--accent); }
+  .rule-del { width: 16px; height: 16px; border: none; background: none; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; transition: color 0.15s; }
+  .rule-del:hover { color: var(--danger); }
+  .rule-del svg { width: 11px; height: 11px; }
+
 </style>
 </head>
 <body>
@@ -398,6 +418,7 @@
   <button class="tab active" data-panel="settings">Settings</button>
   <button class="tab" data-panel="whitelist">Whitelist</button>
   <button class="tab" data-panel="stats">Stats</button>
+  <button class="tab" data-panel="rules">My Rules</button>
 </div>
 
 <!-- Settings Panel -->
@@ -431,6 +452,22 @@
       <input type="checkbox" id="toggleCosmetic" checked>
       <span class="slider"></span>
     </label>
+  </div>
+
+  <button class="picker-btn" id="pickerBtn">
+    <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="6.5" cy="6.5" r="2"/><line x1="6.5" y1="1" x2="6.5" y2="3.5"/>
+      <line x1="6.5" y1="9.5" x2="6.5" y2="12"/><line x1="1" y1="6.5" x2="3.5" y2="6.5"/>
+      <line x1="9.5" y1="6.5" x2="12" y2="6.5"/>
+    </svg>
+    Pick element to block
+  </button>
+</div>
+
+<!-- My Rules Panel -->
+<div class="panel" id="panel-rules">
+  <div class="rules-list" id="rulesList">
+    <div class="wl-empty">No custom rules yet — use the picker</div>
   </div>
 </div>
 
