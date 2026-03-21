@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanSweep</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e0f11;
+    --surface: #17191d;
+    --surface2: #1f2126;
+    --border: #2a2d34;
+    --text: #f0f1f3;
+    --muted: #6b7280;
+    --accent: #22d3a5;
+    --accent-dim: rgba(34,211,165,0.12);
+    --danger: #f97316;
+    --danger-dim: rgba(249,115,22,0.12);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 320px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 16px; height: 16px; }
+
+  .logo-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-name span { color: var(--accent); }
+
+  /* Power toggle */
+  .power-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .power-btn svg { width: 16px; height: 16px; stroke: var(--muted); transition: stroke 0.2s; }
+  .power-btn.on { border-color: var(--accent); background: var(--accent-dim); }
+  .power-btn.on svg { stroke: var(--accent); }
+  .power-btn:hover { border-color: var(--accent); }
+
+  /* Site status bar */
+  .site-bar {
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .site-domain {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .site-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .site-badge.active { background: var(--accent-dim); color: var(--accent); }
+  .site-badge.whitelisted { background: var(--danger-dim); color: var(--danger); }
+
+  .whitelist-btn {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .whitelist-btn:hover { border-color: var(--danger); color: var(--danger); }
+  .whitelist-btn.remove { border-color: var(--accent); color: var(--accent); }
+  .whitelist-btn.remove:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Stats grid */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat {
+    background: var(--bg);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .stat-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+
+  .stat-num.ads { color: var(--accent); }
+  .stat-num.trackers { color: var(--blue); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Tab bar */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -1px; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Panels */
+  .panel { display: none; padding: 14px 16px; }
+  .panel.active { display: block; }
+
+  /* Toggle row */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-info { display: flex; flex-direction: column; gap: 1px; }
+  .toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .toggle-desc { font-size: 11px; color: var(--muted); }
+
+  /* Toggle switch */
+  .switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .slider:before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 2px;
+    top: 2px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  input:checked + .slider { background: var(--accent-dim); border-color: var(--accent); }
+  input:checked + .slider:before { transform: translateX(16px); background: var(--accent); }
+
+  /* Whitelist section */
+  .whitelist-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+
+  .wl-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+
+  .wl-domain {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .wl-remove {
+    width: 18px;
+    height: 18px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    padding: 0;
+    transition: color 0.15s;
+  }
+
+  .wl-remove:hover { color: var(--danger); }
+  .wl-remove svg { width: 12px; height: 12px; }
+
+  .wl-empty { font-size: 11px; color: var(--muted); text-align: center; padding: 12px 0; }
+
+  /* All-time stats */
+  .alltime-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .alltime-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .alltime-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .alltime-num.ads { color: var(--accent); }
+  .alltime-num.trackers { color: var(--blue); }
+  .alltime-label { font-size: 10px; color: var(--muted); }
+
+  .reset-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .reset-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Disabled state overlay */
+  .disabled-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14,15,17,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+  }
+
+  .disabled-overlay.show { opacity: 1; pointer-events: all; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 4h12M2 8h8M2 12h5" stroke="#0e0f11" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="13" cy="10" r="2.5" fill="#0e0f11"/>
+        <path d="M13 8v-.5M13 12.5V12M15.5 10h-.5M11 10h-.5" stroke="#0e0f11" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="logo-name">Clean<span>Sweep</span></span>
+  </div>
+  <button class="power-btn" id="powerBtn" title="Toggle on/off">
+    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 2v5M5 4.2A5 5 0 1 0 11 4.2" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<!-- Site bar -->
+<div class="site-bar">
+  <span class="site-domain" id="siteDomain">loading…</span>
+  <span class="site-badge active" id="siteBadge">Protected</span>
+  <button class="whitelist-btn" id="whitelistBtn">Allow site</button>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num ads" id="sessionAds">0</span>
+    <span class="stat-label">Ads blocked (session)</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num trackers" id="sessionTrackers">0</span>
+    <span class="stat-label">Trackers blocked</span>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" data-panel="settings">Settings</button>
+  <button class="tab" data-panel="whitelist">Whitelist</button>
+  <button class="tab" data-panel="stats">Stats</button>
+</div>
+
+<!-- Settings Panel -->
+<div class="panel active" id="panel-settings">
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <span class="toggle-label">Block ads</span>
+      <span class="toggle-desc">Network-level ad blocking</span>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="toggleAds" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <span class="toggle-label">Block trackers</span>
+      <span class="toggle-desc">Analytics & tracking scripts</span>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="toggleTrackers" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <span class="toggle-label">Cosmetic filtering</span>
+      <span class="toggle-desc">Hide ad elements via CSS</span>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="toggleCosmetic" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+</div>
+
+<!-- Whitelist Panel -->
+<div class="panel" id="panel-whitelist">
+  <div class="whitelist-list" id="whitelistList">
+    <div class="wl-empty">No sites whitelisted</div>
+  </div>
+</div>
+
+<!-- Stats Panel -->
+<div class="panel" id="panel-stats">
+  <div class="alltime-grid">
+    <div class="alltime-card">
+      <span class="alltime-num ads" id="totalAds">0</span>
+      <span class="alltime-label">Ads blocked (all-time)</span>
+    </div>
+    <div class="alltime-card">
+      <span class="alltime-num trackers" id="totalTrackers">0</span>
+      <span class="alltime-label">Trackers blocked (all-time)</span>
+    </div>
+  </div>
+  <button class="reset-btn" id="resetBtn">Reset session counts</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
